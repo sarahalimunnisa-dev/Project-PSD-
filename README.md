@@ -4,7 +4,7 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
 
 ---
 
-1. **Deskripsi Proyek**
+1.**Deskripsi Proyek**
 
    Proyek ini bertujuan untuk menerapkan tahapan dasar *Data Science Workflow* dalam menyelesaikan permasalahan klasifikasi biner menggunakan Raisin Dataset. Dataset ini berisi karakteristik fisik kismis yang digunakan untuk mengidentifikasi dan mengklasifikasikan dua jenis kismis, yaitu Kecimen dan Besni.
 
@@ -12,13 +12,13 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
 
    Dalam proyek ini digunakan dua algoritma klasifikasi, yaitu **K-Nearest Neighbors (KNN)** dan **Random Forest**. Kedua algoritma tersebut digunakan untuk mengetahui dan membandingkan kemampuan model dalam mengklasifikasikan jenis kismis berdasarkan karakteristik fisiknya.
 
-2. **Tujuan Proyek**
+2.**Tujuan Proyek**
 
    1. Mengetahui karakteristik fisik kismis berdasarkan variabel yang tersedia dalam Raisin Dataset.
    2. Membangun model klasifikasi KNN dan Random Forest menggunakan variabel-variabel prediktor yang tersedia untuk memprediksi jenis kismis.
    3. Mengetahui kemampuan model KNN dan Random Forest dalam mengklasifikasikan sampel kismis ke dalam kelas Kecimen dan Besni berdasarkan hasil evaluasi model.
    
-3. **Dataset**
+3.**Dataset**
 
    Dataset yang digunakan dalam proyek ini adalah **Raisin Dataset** yang diperoleh dari UCI Machine Learning Repository.
 
@@ -37,7 +37,7 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
 
    https://archive.ics.uci.edu/dataset/850/raisin
 
-4. **Deskripsi Variabel**
+4.**Deskripsi Variabel**
 
    Dataset Raisin memiliki tujuh variabel independen yang menggambarkan karakteristik fisik kismis dan satu variabel dependen sebagai target klasifikasi.
 
@@ -52,7 +52,7 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
    | Perimeter | Keliling objek kismis |
    | Class | Jenis kismis, yaitu Kecimen dan Besni |
 
-5. **Metodologi**
+5.**Metodologi**
 
    Tahapan pengerjaan proyek dilakukan melalui beberapa proses berikut.
 
