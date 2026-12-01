@@ -14,9 +14,9 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
 
 2. **Tujuan Proyek**
 
-1. Mengetahui karakteristik fisik kismis berdasarkan variabel yang tersedia dalam Raisin Dataset.
-2. Membangun model klasifikasi KNN dan Random Forest menggunakan variabel-variabel prediktor yang tersedia untuk memprediksi jenis kismis.
-3. Mengetahui kemampuan model KNN dan Random Forest dalam mengklasifikasikan sampel kismis ke dalam kelas Kecimen dan Besni berdasarkan hasil evaluasi model.
+   1. Mengetahui karakteristik fisik kismis berdasarkan variabel yang tersedia dalam Raisin Dataset.
+   2. Membangun model klasifikasi KNN dan Random Forest menggunakan variabel-variabel prediktor yang tersedia untuk memprediksi jenis kismis.
+   3. Mengetahui kemampuan model KNN dan Random Forest dalam mengklasifikasikan sampel kismis ke dalam kelas Kecimen dan Besni berdasarkan hasil evaluasi model.
    
 3. **Dataset**
 
@@ -100,7 +100,6 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
 
 7. **Struktur Repositori**
 
-   ```text
    Project-PSD/
    │
    ├── README.md
@@ -112,7 +111,7 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
    │   └── laporan_proyek.pdf
    └── presentasi/
        └── presentasi_proyek.pdf
-   ```
+
 
 8.**Tools dan Library**
 
