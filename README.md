@@ -88,7 +88,7 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
 
    Melakukan evaluasi terhadap kedua model menggunakan Accuracy, Precision, Recall, F1-Score, dan Confusion Matrix.
 
-6. **Algoritma yang Digunakan**
+6.**Algoritma yang Digunakan**
 
    **K-Nearest Neighbors (KNN)**
 
@@ -98,7 +98,7 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
 
    Random Forest merupakan algoritma klasifikasi berbasis ensemble learning yang menggabungkan beberapa pohon keputusan. Algoritma ini digunakan untuk mempelajari pola hubungan antara karakteristik fisik kismis dan kategori kelasnya.
 
-7. **Struktur Repositori**
+7.**Struktur Repositori**
 
    Project-PSD/
    │
