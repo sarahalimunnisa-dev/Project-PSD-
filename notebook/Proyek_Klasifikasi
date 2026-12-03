@@ -118,3 +118,27 @@ for c in fitur_semua:
     n = ((df[c] < q1 - 1.5*iqr) | (df[c] > q3 + 1.5*iqr)).sum()
     rows.append([c, n, round(n/len(df)*100, 2)])
 display(pd.DataFrame(rows, columns=["Fitur", "Jumlah Outlier", "Persentase (%)"]))
+
+#4. PENENTUAN LABEL DATA (TARGET LABEL DEFINITION)
+# Label konsisten lalu di-encode: Kecimen = 0 (negatif), Besni = 1 (positif)
+y = df[target].astype(str).str.strip().str.title().map({"Kecimen": 0, "Besni": 1})
+X = df[fitur_semua].copy()
+
+print(y.value_counts())
+print("Missing value pada target:", y.isnull().sum())
+print("Kelas positif (1) = Besni | Kelas negatif (0) = Kecimen")
+
+#5. DATA SPLITTING DAN PEMBERSIHAN DATA (DATA CLEANING)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=RANDOM_STATE, stratify=y)
+
+print("Jumlah data latih:", X_train.shape[0], "| Jumlah data uji:", X_test.shape[0])
+print("\nDistribusi kelas data latih:\n", y_train.value_counts())
+print("\nDistribusi kelas data uji:\n", y_test.value_counts())
+# Imputasi median: parameter dihitung dari data latih saja, lalu diterapkan ke data uji.
+# Dataset ini tidak punya missing value, jadi tidak ada nilai yang berubah.
+imputer = SimpleImputer(strategy="median")
+X_train_c = pd.DataFrame(imputer.fit_transform(X_train), columns=X.columns, index=X_train.index)
+X_test_c  = pd.DataFrame(imputer.transform(X_test),      columns=X.columns, index=X_test.index)
+print("Missing train:", X_train_c.isna().sum().sum(), "| Missing test:", X_test_c.isna().sum().sum())
+print("Duplikat train:", X_train_c.duplicated().sum())
