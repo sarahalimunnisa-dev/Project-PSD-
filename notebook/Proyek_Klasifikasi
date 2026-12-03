@@ -1,1 +1,92 @@
+# Instalasi library (jalankan sekali di Colab)
+!pip install ucimlrepo -q
+import os
+import warnings
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
 
+from sklearn.model_selection import train_test_split, StratifiedKFold, cross_validate
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LinearRegression
+
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_score,
+                             confusion_matrix, ConfusionMatrixDisplay, classification_report,
+                             roc_auc_score, RocCurveDisplay)
+
+warnings.filterwarnings("ignore")
+sns.set_theme(style="whitegrid")
+RANDOM_STATE = 42
+os.makedirs("figures", exist_ok=True)
+print("Library siap digunakan")
+
+#1. PERUMUSAN TUJUAN DAN PENGUMPULAN DATA
+try:
+    from ucimlrepo import fetch_ucirepo
+    raisin = fetch_ucirepo(id=850)
+    df = pd.concat([raisin.data.features, raisin.data.targets], axis=1)
+    print("Data diambil dari UCI Repository")
+except Exception as e:
+    df = pd.read_excel("Raisin_Dataset.xlsx", sheet_name="Raisin_Grains_Dataset")
+    print("Data diambil dari file lokal Raisin_Dataset.xlsx")
+
+df.head()
+
+#2. PENELAAHAN DATA (DATA UNDERSTANDING)
+print("Jumlah observasi:", df.shape[0])
+print("Jumlah variabel :", df.shape[1])
+df.info()
+
+target = "Class"
+fitur_semua = [c for c in df.columns if c != target]
+num_cols = df[fitur_semua].select_dtypes(include=np.number).columns.tolist()
+print("Variabel numerik  :", num_cols)
+print("Variabel kategorik:", [target], "(target)")
+
+# Statistik deskriptif variabel numerik
+df[fitur_semua].describe().T.round(3)
+
+# Distribusi kelas target
+dist = df[target].value_counts()
+display(pd.DataFrame({"Jumlah": dist, "Persentase (%)": (dist / len(df) * 100).round(2)}))
+
+plt.figure(figsize=(6, 4.5))
+ax = sns.countplot(data=df, x=target, palette="Set2")
+for p in ax.patches:
+    ax.annotate(int(p.get_height()), (p.get_x() + p.get_width()/2, p.get_height()), ha="center", va="bottom")
+plt.title("Distribusi Jenis Kismis")
+plt.xlabel("Jenis Kismis"); plt.ylabel("Jumlah Observasi")
+plt.tight_layout(); plt.savefig("figures/01_distribusi_kelas.png", dpi=150); plt.show()
+
+#EKSPLORASI DATA
+# Visualisasi 1: Histogram seluruh variabel numerik berdasarkan kelas
+fig, axes = plt.subplots(2, 4, figsize=(18, 8))
+for ax, col in zip(axes.ravel(), fitur_semua):
+    sns.histplot(data=df, x=col, hue=target, kde=True, bins=25, ax=ax, palette="Set2")
+    ax.set_title(col)
+axes.ravel()[-1].axis("off")
+plt.suptitle("Distribusi Variabel Raisin Dataset", y=1.02)
+plt.tight_layout(); plt.savefig("figures/02_histogram_fitur.png", dpi=150, bbox_inches="tight"); plt.show()
+
+# Visualisasi 2: Boxplot tiap fitur berdasarkan kelas
+fig, axes = plt.subplots(2, 4, figsize=(18, 8))
+for ax, col in zip(axes.ravel(), fitur_semua):
+    sns.boxplot(data=df, x=target, y=col, palette="Set2", ax=ax)
+    ax.set_title(f"Distribusi {col}")
+axes.ravel()[-1].axis("off")
+plt.tight_layout(); plt.savefig("figures/03_boxplot_fitur.png", dpi=150); plt.show()
+
+# Visualisasi 3: Heatmap korelasi 7 fitur (SEBELUM seleksi)
+plt.figure(figsize=(10, 7.5))
+sns.heatmap(df[fitur_semua].corr(), annot=True, cmap="coolwarm", fmt=".2f", vmin=-1, vmax=1, center=0, linewidths=.5)
+plt.title("Korelasi Antarvariabel Prediktor (7 Fitur)")
+plt.tight_layout(); plt.savefig("figures/04_heatmap_korelasi_7fitur.png", dpi=150); plt.show()
+
+# Rata-rata fitur per kelas (membantu menulis temuan)
+df.groupby(target)[fitur_semua].mean().round(3).T
