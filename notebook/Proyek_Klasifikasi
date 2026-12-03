@@ -142,3 +142,77 @@ X_train_c = pd.DataFrame(imputer.fit_transform(X_train), columns=X.columns, inde
 X_test_c  = pd.DataFrame(imputer.transform(X_test),      columns=X.columns, index=X_test.index)
 print("Missing train:", X_train_c.isna().sum().sum(), "| Missing test:", X_test_c.isna().sum().sum())
 print("Duplikat train:", X_train_c.duplicated().sum())
+
+#6. PENENTUAN OBJEK DATA (FEATURE SELECTION): DARI 7 FITUR KE 4 FITUR
+# 6.1 Cek kolom identitas
+print("Kolom kandidat fitur:", X.columns.tolist())
+print("Target ikut sebagai fitur?", target in X.columns)
+
+# 6.2 Korelasi tiap fitur terhadap target (data latih)
+corr_target = X_train_c.assign(y=y_train).corr()["y"].drop("y").sort_values(key=abs, ascending=False)
+display(corr_target.round(3).to_frame("Korelasi dengan target"))
+
+# 6.3 Korelasi antar fitur - SEBELUM seleksi (data latih)
+corr7 = X_train_c.corr()
+plt.figure(figsize=(10, 7.5))
+sns.heatmap(corr7, annot=True, cmap="coolwarm", fmt=".2f", vmin=-1, vmax=1, center=0, linewidths=.5)
+plt.title("Heatmap Korelasi 7 Fitur (Data Latih)")
+plt.tight_layout(); plt.savefig("figures/05_heatmap_7fitur_train.png", dpi=150); plt.show()
+
+pairs = (corr7.where(np.triu(np.ones(corr7.shape), k=1).astype(bool))
+         .stack().rename("r").reset_index().rename(columns={"level_0": "Fitur A", "level_1": "Fitur B"}))
+tinggi = pairs[pairs["r"].abs() > 0.80].sort_values("r", ascending=False).reset_index(drop=True)
+print("Pasangan fitur dengan |korelasi| > 0.80:", len(tinggi), "pasang")
+display(tinggi.round(3))
+
+# 6.4 VIF (Variance Inflation Factor): VIF > 10 = multikolinearitas serius
+def vif_table(frame):
+    out = {}
+    for c in frame.columns:
+        others = frame.drop(columns=c)
+        r2 = LinearRegression().fit(others, frame[c]).score(others, frame[c])
+        out[c] = 1 / (1 - r2) if r2 < 1 else np.inf
+    return pd.Series(out, name="VIF").sort_values(ascending=False)
+
+vif7 = vif_table(X_train_c)
+display(vif7.round(2).to_frame("VIF (7 fitur)"))
+
+# 6.5 Feature importance Random Forest pada 7 fitur (data latih) - pelengkap
+rf_imp = RandomForestClassifier(n_estimators=100, criterion="gini", random_state=RANDOM_STATE).fit(X_train_c, y_train)
+feature_importance = (pd.DataFrame({"Fitur": X_train_c.columns, "Importance": rf_imp.feature_importances_})
+                      .sort_values("Importance", ascending=False).reset_index(drop=True))
+display(feature_importance.round(4))
+
+fitur_terpilih = ["MajorAxisLength", "MinorAxisLength", "Eccentricity", "Extent"]
+fitur_dibuang  = [c for c in X.columns if c not in fitur_terpilih]
+print("Fitur terpilih  :", fitur_terpilih)
+print("Fitur dikeluarkan:", fitur_dibuang)
+
+# Bukti pemilihan wakil kelompok ukuran
+display(corr_target.loc[["Area", "ConvexArea", "Perimeter", "MajorAxisLength"]]
+        .sort_values(ascending=False).round(3).to_frame("Korelasi dengan target (kelompok ukuran)"))
+
+# 6.6 Verifikasi: korelasi antar fitur - SESUDAH seleksi (data latih)
+X_train_sel = X_train_c[fitur_terpilih]
+corr4 = X_train_sel.corr()
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(corr4, annot=True, cmap="coolwarm", fmt=".2f", linewidths=0.5, vmin=-1, vmax=1, center=0)
+plt.title("Heatmap Korelasi 4 Fitur Terpilih")
+plt.tight_layout(); plt.savefig("figures/06_heatmap_4fitur.png", dpi=150); plt.show()
+
+vif4 = vif_table(X_train_sel)
+
+def ringkas(corr, vif):
+    atas = corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool)).abs().stack()
+    return {"Jumlah fitur": corr.shape[0],
+            "Jumlah pasangan |r| > 0.80": int((atas > 0.80).sum()),
+            "Korelasi |r| maksimum": round(atas.max(), 3),
+            "Rata-rata |r| antar fitur": round(atas.mean(), 3),
+            "VIF maksimum": round(vif.max(), 2)}
+
+perbandingan_korelasi = pd.DataFrame({"Skenario A (7 fitur)": ringkas(corr7, vif7),
+                                      "Skenario B (4 fitur)": ringkas(corr4, vif4)})
+print("Perbandingan tingkat korelasi antar fitur:")
+display(perbandingan_korelasi)
+display(pd.DataFrame({"VIF 7 fitur": vif7.reindex(fitur_terpilih), "VIF 4 fitur": vif4}).round(2))
