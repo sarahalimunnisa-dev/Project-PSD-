@@ -90,3 +90,31 @@ plt.tight_layout(); plt.savefig("figures/04_heatmap_korelasi_7fitur.png", dpi=15
 
 # Rata-rata fitur per kelas (membantu menulis temuan)
 df.groupby(target)[fitur_semua].mean().round(3).T
+
+# 3. VALIDASI DATA (DATA VALIDATION)
+print("1) Missing value per variabel:")
+print(df.isnull().sum())
+print("Total missing value:", df.isnull().sum().sum())
+
+print("\n2) Jumlah data duplikat:", df.duplicated().sum())
+
+print("\n3) Kategori target:", df[target].unique(), "| jumlah kelas:", df[target].nunique())
+print("   Ada spasi/typo pada kategori?", (df[target].astype(str) != df[target].astype(str).str.strip()).any())
+
+# 4) Nilai tidak wajar
+checks = {
+    "Fitur ukuran <= 0": (df[["Area","MajorAxisLength","MinorAxisLength","ConvexArea","Perimeter"]] <= 0).sum().sum(),
+    "Eccentricity di luar [0,1)": ((df["Eccentricity"] < 0) | (df["Eccentricity"] >= 1)).sum(),
+    "Extent di luar (0,1]": ((df["Extent"] <= 0) | (df["Extent"] > 1)).sum(),
+    "MinorAxis > MajorAxis": (df["MinorAxisLength"] > df["MajorAxisLength"]).sum(),
+    "ConvexArea < Area": (df["ConvexArea"] < df["Area"]).sum(),
+}
+display(pd.Series(checks, name="Jumlah pelanggaran").to_frame())
+
+# 5) Pencilan (IQR) - hanya dilaporkan
+rows = []
+for c in fitur_semua:
+    q1, q3 = df[c].quantile([.25, .75]); iqr = q3 - q1
+    n = ((df[c] < q1 - 1.5*iqr) | (df[c] > q3 + 1.5*iqr)).sum()
+    rows.append([c, n, round(n/len(df)*100, 2)])
+display(pd.DataFrame(rows, columns=["Fitur", "Jumlah Outlier", "Persentase (%)"]))
