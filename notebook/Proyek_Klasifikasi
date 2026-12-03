@@ -216,3 +216,27 @@ perbandingan_korelasi = pd.DataFrame({"Skenario A (7 fitur)": ringkas(corr7, vif
 print("Perbandingan tingkat korelasi antar fitur:")
 display(perbandingan_korelasi)
 display(pd.DataFrame({"VIF 7 fitur": vif7.reindex(fitur_terpilih), "VIF 4 fitur": vif4}).round(2))
+
+#7. KONSTRUKSI DATA (FEATURE CONSTRUCTION AND TRANSFORMATION)
+# Data final: hanya 4 fitur terpilih, identik untuk kedua model
+X_train_f = X_train_c[fitur_terpilih].copy()
+X_test_f  = X_test_c[fitur_terpilih].copy()
+print("Fitur akhir:", X_train_f.columns.tolist())
+print("Ukuran train/test:", X_train_f.shape, X_test_f.shape)
+
+#8. PEMODELAN DATA (MODELING)
+#PEMODELAN K-NEAREST NEIGHBORS (KNN)
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+
+#Membuat model KNN dengan k = 5
+model_knn = Pipeline([
+    ("scaler", StandardScaler()),
+    ("knn", KNeighborsClassifier(n_neighbors=5))
+])
+
+#Melatih model menggunakan data latih
+model_knn.fit(X_train_f, y_train)
+
+print("Model KNN berhasil dilatih")
